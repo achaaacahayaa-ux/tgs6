@@ -1,0 +1,35 @@
+name: Build EXE Pemesanan Tiket Bus
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "pemesanan_tiket_bus.cpp"
+      - ".github/workflows/build-exe.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Ambil kode dari repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan compiler C++
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Compile C++ menjadi EXE
+        shell: msys2 {0}
+        run: g++ -std=c++17 -O2 -Wall -Wextra pemesanan_tiket_bus.cpp -o pemesanan_tiket_bus.exe
+
+      - name: Simpan file EXE sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pemesanan-tiket-bus-exe
+          path: pemesanan_tiket_bus.exe
+          if-no-files-found: error
+
